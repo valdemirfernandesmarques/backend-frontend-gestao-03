@@ -185,7 +185,7 @@ export default {
       if (v.length > 8) v = v.slice(0, 8);
       if (v.length >= 5) v = v.replace(/^(\d{2})(\d{2})(\d{0,4})$/, "$1/$2/$3");
       else if (v.length >= 3) v = v.replace(/^(\d{2})(\d{0,2})$/, "$1/$2");
-      this.form[campo] = v;gestaoemdanca.com.br
+      this.form[campo] = v;
     },
     paraISO(data) {
       const [d, m, a] = data.split("/");

@@ -86,7 +86,7 @@ export default {
     const token = localStorage.getItem("token");
 
     const api = axios.create({
-      baseURL: "http://gestaoemdanca.com.br/api/super",
+      baseURL: "https://backend-frontend-gestao-03.onrender.com/api/super",
       headers: { Authorization: `Bearer ${token}` }
     });
 
