@@ -44,7 +44,7 @@ db.Sequelize = Sequelize;
 // ===============================
 // MODELS
 // ===============================
-db.Escola = require("./escola")(sequelize, DataTypes);
+db.Escola = require("./Escola")(sequelize, DataTypes);
 db.User = require("./User")(sequelize, DataTypes);
 
 // 🔐 RECUPERAÇÃO DE SENHA (ESTAVA FALTANDO)
