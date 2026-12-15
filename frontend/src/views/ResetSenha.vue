@@ -1,4 +1,3 @@
-
 <template>
   <div class="reset-senha-page">
     <div class="reset-box">
@@ -100,7 +99,7 @@ export default {
 
       try {
         await axios.post(
-          `https://gestaoemdanca.com.br/api/auth/reset-password/${token}`,
+          `http://localhost:3000/api/auth/reset-password/${token}`,
           { password: password.value }
         )
 
