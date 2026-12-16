@@ -5,14 +5,14 @@ const crypto = require("crypto");
 const { User, PasswordResetToken } = require("../models");
 
 // ================================
-// SMTP (carregamento seguro para ambiente local)
+// SMTP (carregamento seguro)
 // ================================
 let nodemailer = null;
 
 try {
   nodemailer = require("nodemailer");
 } catch (err) {
-  console.warn("⚠️ Nodemailer não instalado. E-mails via SMTP não serão enviados.");
+  console.warn("⚠️ Nodemailer não instalado. E-mails não serão enviados.");
 }
 
 // ================================
@@ -92,50 +92,11 @@ exports.forgotPassword = async (req, res) => {
     });
 
     const resetLink = `${process.env.FRONTEND_URL}/reset-password/${token}`;
-    const htmlContent = `
-      <div style="font-family: Arial, sans-serif;">
-        <h2>Recuperação de Senha</h2>
-        <p>Você solicitou a redefinição de senha.</p>
-        <p>Clique no botão abaixo para criar uma nova senha:</p>
-        <p>
-          <a href="${resetLink}"
-             style="display:inline-block;padding:10px 20px;background:#4f46e5;color:#fff;text-decoration:none;border-radius:6px;">
-            Redefinir senha
-          </a>
-        </p>
-        <p>Este link expira em 1 hora.</p>
-      </div>
-    `;
 
     // ================================
-    // ENVIO DE E-MAIL (Prioridade: API HTTP Brevo para Render / Fallback: SMTP local)
+    // ENVIO DE E-MAIL REAL
     // ================================
-    if (process.env.BREVO_API_KEY) {
-      const response = await fetch("https://api.brevo.com/v3/smtp/email", {
-        method: "POST",
-        headers: {
-          "accept": "application/json",
-          "api-key": process.env.BREVO_API_KEY,
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({
-          sender: {
-            name: process.env.MAIL_FROM_NAME || "Gestão em Dança",
-            email: process.env.MAIL_FROM_EMAIL,
-          },
-          to: [{ email: user.email }],
-          subject: "Recuperação de senha",
-          htmlContent,
-        }),
-      });
-
-      if (!response.ok) {
-        const errData = await response.text();
-        throw new Error(`Erro API Brevo (${response.status}): ${errData}`);
-      }
-
-      console.log("📧 E-mail de recuperação enviado via Brevo API para:", user.email);
-    } else if (nodemailer) {
+    if (nodemailer) {
       const transporter = nodemailer.createTransport({
         host: process.env.MAIL_HOST,
         port: Number(process.env.MAIL_PORT),
@@ -150,10 +111,23 @@ exports.forgotPassword = async (req, res) => {
         from: `"${process.env.MAIL_FROM_NAME}" <${process.env.MAIL_FROM_EMAIL}>`,
         to: user.email,
         subject: "Recuperação de senha",
-        html: htmlContent,
+        html: `
+          <div style="font-family: Arial, sans-serif;">
+            <h2>Recuperação de Senha</h2>
+            <p>Você solicitou a redefinição de senha.</p>
+            <p>Clique no botão abaixo para criar uma nova senha:</p>
+            <p>
+              <a href="${resetLink}"
+                 style="display:inline-block;padding:10px 20px;background:#4f46e5;color:#fff;text-decoration:none;border-radius:6px;">
+                Redefinir senha
+              </a>
+            </p>
+            <p>Este link expira em 1 hora.</p>
+          </div>
+        `,
       });
 
-      console.log("📧 E-mail de recuperação enviado via SMTP para:", user.email);
+      console.log("📧 E-mail de recuperação enviado para:", user.email);
     } else {
       console.log("⚠️ Token gerado (modo DEV):", resetLink);
     }

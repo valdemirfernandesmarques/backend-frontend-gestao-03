@@ -99,7 +99,7 @@ export default {
 
       try {
         await axios.post(
-          `http://localhost:3000/api/auth/reset-password/${token}`,
+          `https://gestaoemdanca.com.br/api/auth/reset-password/${token}`,
           { password: password.value }
         )
 
