@@ -1,6 +1,8 @@
 // backend/server.js
 const express = require("express");
 const cors = require("cors");
+const path = require("path");
+const fs = require("fs");
 const db = require("./models");
 const bcrypt = require("bcryptjs");
 require("dotenv").config();
@@ -10,11 +12,45 @@ const app = express();
 // ===============================
 // ✅ Middlewares Globais
 // ===============================
-app.use(cors());
+const allowedOrigins = [
+  "https://gestaoemdanca.com.br",
+  "https://www.gestaoemdanca.com.br",
+  "http://localhost:5173",
+  "http://localhost:3000",
+];
+
+app.use(
+  cors({
+    origin: function (origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(null, true);
+    },
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
+  })
+);
+app.options("*", cors());
+
 app.use(express.json()); // garante que o body seja processado corretamente
 
-// ✅ Servir arquivos estáticos da pasta uploads
-app.use("/uploads", express.static("uploads"));
+// ✅ Garante que a pasta uploads exista e libera acesso cross-origin para imagens/downloads
+const uploadsDir = path.join(__dirname, "uploads");
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
+
+app.use(
+  "/uploads",
+  (req, res, next) => {
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+    next();
+  },
+  express.static(uploadsDir)
+);
 
 // ===============================
 // ===== Importação das Rotas =====
