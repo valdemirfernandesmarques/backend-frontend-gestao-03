@@ -3,6 +3,21 @@
     <div class="escola-page">
       <h1>Cadastro da Escola</h1>
 
+      <fieldset v-if="escolaId">
+        <legend>Logotipo da Escola</legend>
+        <div class="logo-upload-box">
+          <div v-if="logoPreview" class="logo-preview">
+            <img :src="logoPreview" alt="Logotipo da Escola" />
+          </div>
+          <div class="logo-controls">
+            <input type="file" accept="image/png, image/jpeg, image/jpg" @change="onFileSelected" />
+            <button type="button" :disabled="!selectedFile || uploadingLogo" @click="uploadLogo">
+              {{ uploadingLogo ? 'Enviando...' : 'Salvar Logotipo' }}
+            </button>
+          </div>
+        </div>
+      </fieldset>
+
       <form @submit.prevent="submitForm">
         <fieldset>
           <legend>Informações da Escola</legend>
@@ -60,13 +75,15 @@
 
 <script>
 import AdminEscolaLayout from '../layouts/AdminEscolaLayout.vue'
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import axios from 'axios'
 
 export default {
   name: 'Escola',
   components: { AdminEscolaLayout },
   setup() {
+    const API_BASE = 'https://backend-frontend-gestao-03.onrender.com'
+
     const form = ref({
       nome: '',
       cnpj: '',
@@ -80,12 +97,79 @@ export default {
       estado: ''
     })
 
+    const escolaId = ref(null)
+    const logoPreview = ref('')
+    const selectedFile = ref(null)
+    const uploadingLogo = ref(false)
+
     const token = localStorage.getItem('token')
     const config = { headers: { Authorization: `Bearer ${token}` } }
 
+    const formatLogoUrl = (url) => {
+      if (!url) return ''
+      if (url.startsWith('data:image') || url.startsWith('http://') || url.startsWith('https://')) {
+        return url
+      }
+      return `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`
+    }
+
+    const carregarEscola = async () => {
+      try {
+        const res = await axios.get(`${API_BASE}/api/escolas`, config)
+        if (Array.isArray(res.data) && res.data.length > 0) {
+          const escola = res.data[0]
+          escolaId.value = escola.id
+          form.value.nome = escola.nome || ''
+          logoPreview.value = formatLogoUrl(escola.logoUrl)
+        }
+      } catch (err) {
+        console.error('Erro ao carregar dados da escola:', err)
+      }
+    }
+
+    onMounted(() => {
+      carregarEscola()
+    })
+
+    const onFileSelected = (event) => {
+      const file = event.target.files[0]
+      if (!file) return
+      selectedFile.value = file
+      logoPreview.value = URL.createObjectURL(file)
+    }
+
+    const uploadLogo = async () => {
+      if (!selectedFile.value || !escolaId.value) return
+      uploadingLogo.value = true
+      try {
+        const formData = new FormData()
+        formData.append('logo', selectedFile.value)
+
+        const res = await axios.put(
+          `${API_BASE}/api/escolas/${escolaId.value}/logo`,
+          formData,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'multipart/form-data'
+            }
+          }
+        )
+
+        logoPreview.value = formatLogoUrl(res.data.logoUrl)
+        selectedFile.value = null
+        alert('Logotipo atualizado com sucesso!')
+      } catch (err) {
+        console.error('Erro ao enviar logotipo:', err)
+        alert('Erro ao atualizar logotipo.')
+      } finally {
+        uploadingLogo.value = false
+      }
+    }
+
     const submitForm = async () => {
       try {
-        await axios.post('https://backend-frontend-gestao-03.onrender.com/escolas', form.value, config)
+        await axios.post(`${API_BASE}/escolas`, form.value, config)
         alert('Escola cadastrada com sucesso!')
       } catch (err) {
         console.error('Erro ao salvar escola:', err)
@@ -125,7 +209,18 @@ export default {
       }
     }
 
-    return { form, submitForm, resetForm, buscarEndereco }
+    return {
+      form,
+      escolaId,
+      logoPreview,
+      selectedFile,
+      uploadingLogo,
+      onFileSelected,
+      uploadLogo,
+      submitForm,
+      resetForm,
+      buscarEndereco
+    }
   }
 }
 </script>
@@ -149,6 +244,11 @@ button:hover {
   opacity: 0.9;
 }
 
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 fieldset {
   border: 1px solid #444;
   padding: 20px;
@@ -159,6 +259,29 @@ fieldset {
 legend {
   color: #ff69b4;
   font-weight: bold;
+}
+
+.logo-upload-box {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.logo-preview img {
+  max-width: 120px;
+  max-height: 120px;
+  object-fit: contain;
+  border-radius: 8px;
+  border: 1px solid #444;
+  background: #1e1e2f;
+  padding: 6px;
+}
+
+.logo-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .form-group {

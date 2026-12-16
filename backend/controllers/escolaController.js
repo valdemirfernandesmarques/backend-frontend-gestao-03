@@ -1,6 +1,7 @@
 // backend/controllers/escolaController.js
 const { Escola, IsencaoTaxa } = require('../models');
 const { Op } = require('sequelize');
+const fs = require('fs');
 
 // Criar uma nova escola
 exports.criar = async (req, res) => {
@@ -93,7 +94,7 @@ exports.remover = async (req, res) => {
   }
 };
 
-// Upload do logotipo
+// Upload do logotipo (salvo permanentemente em Base64 no banco TiDB Cloud)
 exports.uploadLogo = async (req, res) => {
   try {
     if (req.user.perfil !== 'ADMIN_ESCOLA') {
@@ -107,9 +108,28 @@ exports.uploadLogo = async (req, res) => {
     const escola = await Escola.findByPk(req.user.escolaId);
     if (!escola) return res.status(404).json({ error: 'Escola não encontrada' });
 
-    // Salva o caminho relativo acessível pelo frontend
-    escola.logoUrl = `/uploads/logos/${req.file.filename}`;
+    // Garante que a coluna logoUrl no TiDB Cloud aceite LONGTEXT mesmo se foi criada antes como VARCHAR(255)
+    try {
+      await Escola.sequelize.query('ALTER TABLE Escolas MODIFY COLUMN logoUrl LONGTEXT NULL;');
+    } catch (alterErr) {
+      // Ignora se já estiver como LONGTEXT
+    }
+
+    // Converte o arquivo para Base64 e salva diretamente no banco de dados
+    const fileBuffer = fs.readFileSync(req.file.path);
+    const base64Image = `data:${req.file.mimetype};base64,${fileBuffer.toString('base64')}`;
+
+    escola.logoUrl = base64Image;
     await escola.save();
+
+    // Remove o arquivo temporário do disco do Render
+    try {
+      if (fs.existsSync(req.file.path)) {
+        fs.unlinkSync(req.file.path);
+      }
+    } catch (unlinkErr) {
+      // Ignora erro de limpeza temporária
+    }
 
     res.json({ message: 'Logotipo atualizado com sucesso!', logoUrl: escola.logoUrl });
   } catch (err) {
