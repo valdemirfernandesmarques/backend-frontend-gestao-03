@@ -94,7 +94,7 @@ exports.remover = async (req, res) => {
   }
 };
 
-// Upload do logotipo (salvo permanentemente em Base64 no banco TiDB Cloud)
+// Upload do logotipo
 exports.uploadLogo = async (req, res) => {
   try {
     if (req.user.perfil !== 'ADMIN_ESCOLA') {
@@ -108,31 +108,24 @@ exports.uploadLogo = async (req, res) => {
     const escola = await Escola.findByPk(req.user.escolaId);
     if (!escola) return res.status(404).json({ error: 'Escola não encontrada' });
 
-    // Garante que a coluna logoUrl no TiDB Cloud aceite LONGTEXT mesmo se foi criada antes como VARCHAR(255)
+    const relativeUrl = `/uploads/logos/${req.file.filename}`;
+
+    // Tenta salvar a imagem em Base64 diretamente no TiDB Cloud para nunca sumir;
+    // se o banco rejeitar por tamanho/tipo de coluna, salva o caminho relativo sem falhar.
     try {
-      await Escola.sequelize.query('ALTER TABLE Escolas MODIFY COLUMN logoUrl LONGTEXT NULL;');
-    } catch (alterErr) {
-      // Ignora se já estiver como LONGTEXT
-    }
-
-    // Converte o arquivo para Base64 e salva diretamente no banco de dados
-    const fileBuffer = fs.readFileSync(req.file.path);
-    const base64Image = `data:${req.file.mimetype};base64,${fileBuffer.toString('base64')}`;
-
-    escola.logoUrl = base64Image;
-    await escola.save();
-
-    // Remove o arquivo temporário do disco do Render
-    try {
-      if (fs.existsSync(req.file.path)) {
-        fs.unlinkSync(req.file.path);
-      }
-    } catch (unlinkErr) {
-      // Ignora erro de limpeza temporária
+      const fileBuffer = fs.readFileSync(req.file.path);
+      const base64Image = `data:${req.file.mimetype};base64,${fileBuffer.toString('base64')}`;
+      escola.logoUrl = base64Image;
+      await escola.save();
+    } catch (base64Err) {
+      console.warn('⚠️ Fallback para caminho de arquivo no logoUrl:', base64Err.message);
+      escola.logoUrl = relativeUrl;
+      await escola.save();
     }
 
     res.json({ message: 'Logotipo atualizado com sucesso!', logoUrl: escola.logoUrl });
   } catch (err) {
+    console.error('❌ Erro ao fazer upload do logotipo:', err);
     res.status(500).json({ error: 'Erro ao fazer upload do logotipo', details: err.message });
   }
 };

@@ -183,6 +183,20 @@ if (db.sequelize) {
     .sync()
     .then(async () => {
       console.log("🎯 Banco de dados sincronizado!");
+
+      // Garante que a coluna logoUrl suporte imagens grandes (LONGTEXT) no TiDB Cloud
+      if (db.Escola) {
+        try {
+          const tableName = db.Escola.getTableName();
+          await db.sequelize.query(
+            `ALTER TABLE \`${tableName}\` MODIFY COLUMN \`logoUrl\` LONGTEXT NULL;`
+          );
+          console.log("✅ Coluna logoUrl verificada como LONGTEXT.");
+        } catch (alterErr) {
+          console.warn("⚠️ Aviso ao verificar coluna logoUrl:", alterErr.message);
+        }
+      }
+
       await criarSuperAdmin();
 
       app.listen(PORT, () =>
