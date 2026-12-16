@@ -100,6 +100,18 @@ const isSidebarOpen = ref(false)
 
 const escolaId = ref(localStorage.getItem('escolaId'))
 
+const formatarLogoUrl = (rawUrl) => {
+  if (!rawUrl) return null
+  if (
+    rawUrl.startsWith('data:image') ||
+    rawUrl.startsWith('http://') ||
+    rawUrl.startsWith('https://')
+  ) {
+    return rawUrl
+  }
+  return `${BASE_URL_SERVER}${rawUrl.startsWith('/') ? '' : '/'}${rawUrl}`
+}
+
 const toggleSidebar = () => {
   isSidebarOpen.value = !isSidebarOpen.value
 }
@@ -117,10 +129,20 @@ const logout = () => {
 
 const carregarLogo = async () => {
   try {
-    if (!escolaId.value) return
+    if (!escolaId.value) {
+      const listRes = await api.get('/escolas')
+      if (Array.isArray(listRes.data) && listRes.data.length > 0) {
+        escolaId.value = String(listRes.data[0].id)
+        localStorage.setItem('escolaId', escolaId.value)
+        if (listRes.data[0].logoUrl) {
+          logoUrl.value = formatarLogoUrl(listRes.data[0].logoUrl)
+        }
+      }
+      return
+    }
     const response = await api.get(`/escolas/${escolaId.value}`)
     if (response.data.logoUrl) {
-      logoUrl.value = `${BASE_URL_SERVER}${response.data.logoUrl}`
+      logoUrl.value = formatarLogoUrl(response.data.logoUrl)
     }
   } catch (error) {
     console.error('Erro ao carregar logotipo:', error)
@@ -131,7 +153,12 @@ const handleLogoClick = () => logoFileInput.value.click()
 
 const handleFileChange = async event => {
   const file = event.target.files[0]
-  if (!file || !escolaId.value) return
+  if (!file) return
+
+  if (!escolaId.value) {
+    await carregarLogo()
+    if (!escolaId.value) return
+  }
 
   const formData = new FormData()
   formData.append('logo', file)
@@ -142,9 +169,11 @@ const handleFileChange = async event => {
       formData,
       { headers: { 'Content-Type': 'multipart/form-data' } }
     )
-    logoUrl.value = `${BASE_URL_SERVER}${response.data.logoUrl}`
+    logoUrl.value = formatarLogoUrl(response.data.logoUrl)
   } catch (error) {
     console.error('Erro ao fazer upload do logotipo:', error)
+  } finally {
+    event.target.value = ''
   }
 }
 
