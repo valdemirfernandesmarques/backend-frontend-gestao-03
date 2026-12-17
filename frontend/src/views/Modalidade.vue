@@ -2,6 +2,11 @@
   <div class="modalidade-page">
     <h1><i class="fas fa-palette"></i> Gerenciar Modalidades</h1>
 
+    <div v-if="!loading && modalidades.length === 0" class="onboarding-banner">
+      <i class="fas fa-info-circle"></i>
+      <span><strong>Primeiros passos (2/4):</strong> Agora cadastre sua primeira <strong>Modalidade</strong>. Ao salvar, você será direcionado automaticamente para cadastrar o <strong>Professor</strong>.</span>
+    </div>
+
     <div class="top-actions">
       <button @click="openModal()">
         <i class="bi bi-plus-circle"></i> Adicionar Modalidade
@@ -55,10 +60,12 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
 import Table from '../components/Table.vue';
 import Modal from '../components/Modal.vue';
 import api from '../api/api.js';
 
+const router = useRouter();
 const modalidades = ref([]);
 const loading = ref(true);
 const columns = ref([
@@ -108,6 +115,7 @@ const closeModal = () => {
 
 const submitForm = async () => {
   try {
+    const isPrimeiraModalidade = !editMode.value && modalidades.value.length === 0;
     const escolaId = localStorage.getItem('escolaId');
     if (!escolaId) {
       alert('Erro: Identificação da escola não encontrada. Por favor, faça o login novamente.');
@@ -123,6 +131,11 @@ const submitForm = async () => {
     }
     await loadData();
     closeModal();
+
+    if (isPrimeiraModalidade) {
+      alert('Primeira modalidade cadastrada com sucesso! Agora você será direcionado para cadastrar o primeiro Professor (Passo 3/4).');
+      router.push('/escola/professores');
+    }
   } catch (err) {
     console.error('Erro ao salvar modalidade:', err);
     const errorMessage = err.response?.data?.error || 'Erro ao salvar modalidade.';
@@ -145,6 +158,19 @@ onMounted(loadData);
 </script>
 
 <style scoped>
+.onboarding-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: rgba(228, 93, 169, 0.15);
+  border: 1px solid #e45da9;
+  color: #f0f0f0;
+  padding: 1rem 1.25rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+  font-size: 0.95rem;
+}
+
 /* ===== Layout Base ===== */
 .modalidade-page {
   background-color: #1f1c3a;

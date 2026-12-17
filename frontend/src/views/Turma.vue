@@ -2,6 +2,11 @@
   <div class="turma-page">
     <h1><i class="fas fa-calendar-alt"></i> Gerenciar Turmas e Agenda</h1>
 
+    <div v-if="!loading && turmas.length === 0" class="onboarding-banner">
+      <i class="fas fa-info-circle"></i>
+      <span><strong>Primeiros passos (4/4):</strong> Para concluir a configuração inicial, cadastre sua primeira <strong>Turma / Agenda</strong>.</span>
+    </div>
+
     <div class="top-actions">
       <button @click="openModal()">
         <i class="bi bi-plus-circle"></i> Adicionar Turma
@@ -172,6 +177,7 @@ const closeModal = () => {
 
 const submitForm = async () => {
   try {
+    const isPrimeiraTurma = !editMode.value && turmas.value.length === 0;
     const payload = { ...form.value, diaDaSemana: form.value.diasDaSemana.join(', ') };
     if (editMode.value) {
       await api.put(`/turmas/${payload.id}`, payload);
@@ -180,6 +186,10 @@ const submitForm = async () => {
     }
     await loadData();
     closeModal();
+
+    if (isPrimeiraTurma) {
+      alert('Configuração inicial concluída com sucesso! Agora você já pode cadastrar matrículas e usar todos os recursos do sistema livremente.');
+    }
   } catch (err) {
     console.error('Erro ao salvar turma:', err);
     alert('Erro ao salvar turma.');
@@ -201,6 +211,19 @@ onMounted(loadData);
 </script>
 
 <style scoped>
+.onboarding-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: rgba(228, 93, 169, 0.15);
+  border: 1px solid #e45da9;
+  color: #f0f0f0;
+  padding: 1rem 1.25rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+  font-size: 0.95rem;
+}
+
 /* Estilos da página e formulário seguindo o padrão profissional */
 .turma-page { background-color: #1f1c3a; padding: 2rem; border-radius: 12px; min-height: 100vh; }
 .turma-page h1 { color: #f0f0f0; margin-bottom: 1.5rem; font-weight: 600; display: flex; align-items: center; gap: 10px; font-size: clamp(1.2rem, 4vw, 1.8rem); }

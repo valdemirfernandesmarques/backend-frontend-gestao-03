@@ -2,6 +2,11 @@
   <div class="professor-page">
     <h1><i class="fas fa-chalkboard-teacher"></i> Gerenciar Professores</h1>
 
+    <div v-if="!loading && professores.length === 0" class="onboarding-banner">
+      <i class="fas fa-info-circle"></i>
+      <span><strong>Primeiros passos (3/4):</strong> Agora cadastre seu primeiro <strong>Professor</strong>. Ao salvar, você será direcionado automaticamente para cadastrar a primeira <strong>Turma / Agenda</strong>.</span>
+    </div>
+
     <div class="top-actions">
       <button @click="openModal()">
         <i class="bi bi-plus-circle"></i> Adicionar Professor
@@ -101,10 +106,12 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
 import Table from '../components/Table.vue';
 import Modal from '../components/Modal.vue';
 import api from '../api/api.js';
 
+const router = useRouter();
 const professores = ref([]);
 const modalidadesDisponiveis = ref([]);
 const loading = ref(true);
@@ -164,6 +171,7 @@ const closeModal = () => {
 
 const submitForm = async () => {
   try {
+    const isPrimeiroProfessor = !editMode.value && professores.value.length === 0;
     const payload = { ...form.value };
     if (editMode.value) {
       await api.put(`/professores/${payload.id}`, payload);
@@ -172,6 +180,11 @@ const submitForm = async () => {
     }
     await loadData();
     closeModal();
+
+    if (isPrimeiroProfessor) {
+      alert('Primeiro professor cadastrado com sucesso! Agora você será direcionado para cadastrar a primeira Turma / Agenda (Passo 4/4).');
+      router.push('/escola/turmas');
+    }
   } catch (err) {
     console.error('Erro ao salvar professor:', err);
     alert('Erro ao salvar professor.');
@@ -193,6 +206,19 @@ onMounted(loadData);
 </script>
 
 <style scoped>
+.onboarding-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: rgba(228, 93, 169, 0.15);
+  border: 1px solid #e45da9;
+  color: #f0f0f0;
+  padding: 1rem 1.25rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+  font-size: 0.95rem;
+}
+
 .professor-page {
   background-color: #1f1c3a;
   padding: 2rem;

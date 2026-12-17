@@ -2,6 +2,11 @@
   <div class="aluno-page">
     <h1>Gerenciar Alunos</h1>
 
+    <div v-if="!loading && !error && alunos.length === 0" class="onboarding-banner">
+      <i class="fas fa-info-circle"></i>
+      <span><strong>Primeiros passos (1/4):</strong> Comece cadastrando seu primeiro <strong>Aluno</strong>. Ao salvar, você será direcionado automaticamente para cadastrar a <strong>Modalidade</strong>.</span>
+    </div>
+
     <div class="top-actions">
       <button @click="openModal()" class="btn-add">Adicionar Aluno</button>
     </div>
@@ -120,11 +125,13 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
 import Table from '../components/Table.vue';
 import Modal from '../components/Modal.vue';
 import api from '../api/api.js';
 import axios from 'axios';
 
+const router = useRouter();
 const alunos = ref([]);
 const loading = ref(true);
 const error = ref(null);
@@ -187,6 +194,7 @@ const closeModal = () => { isModalOpen.value = false; };
 
 const submitForm = async () => {
   try {
+    const isPrimeiroAluno = !editMode.value && alunos.value.length === 0;
     const payload = { ...form.value };
     payload.endereco = `${payload.rua}, ${payload.numero}, ${payload.bairro}, ${payload.cidade} - ${payload.estado}, CEP: ${payload.cep}`;
     if (editMode.value) {
@@ -196,6 +204,11 @@ const submitForm = async () => {
     }
     await loadAlunos();
     closeModal();
+
+    if (isPrimeiroAluno) {
+      alert('Primeiro aluno cadastrado com sucesso! Agora você será direcionado para cadastrar a primeira Modalidade (Passo 2/4).');
+      router.push('/escola/modalidades');
+    }
   } catch (err) {
     console.error('Erro ao salvar aluno:', err);
     alert('Erro ao salvar aluno. Verifique o console para mais detalhes.');
@@ -217,6 +230,19 @@ onMounted(loadAlunos);
 </script>
 
 <style scoped>
+.onboarding-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: rgba(228, 93, 169, 0.15);
+  border: 1px solid #e45da9;
+  color: #f0f0f0;
+  padding: 1rem 1.25rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+  font-size: 0.95rem;
+}
+
 .aluno-page {
   background-color: #1f1c3a;
   padding: 2rem;
