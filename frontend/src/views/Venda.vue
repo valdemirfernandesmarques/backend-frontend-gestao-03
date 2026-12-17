@@ -206,6 +206,13 @@ function showNotification(msg, err = false) {
 
 function getImageUrl(filename) {
     if (!filename) return null;
+    if (
+        filename.startsWith('data:image') ||
+        filename.startsWith('http://') ||
+        filename.startsWith('https://')
+    ) {
+        return filename;
+    }
     return `https://backend-frontend-gestao-03.onrender.com/uploads/produtos/${filename}`;
 }
 
