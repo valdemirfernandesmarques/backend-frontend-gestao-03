@@ -18,8 +18,8 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.INTEGER,
       allowNull: false,
     },
-    imageUrl: { // ✅ Campo da imagem
-      type: DataTypes.STRING,
+    imageUrl: { // ✅ Campo da imagem em LONGTEXT (Base64) para persistência permanente no TiDB Cloud
+      type: DataTypes.TEXT('long'),
       allowNull: true,
     },
   }, {
@@ -42,4 +42,3 @@ module.exports = (sequelize, DataTypes) => {
 
   return Produto;
 };
-

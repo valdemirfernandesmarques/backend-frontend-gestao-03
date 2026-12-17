@@ -1,4 +1,29 @@
+const fs = require('fs');
 const { Produto } = require('../models');
+
+// Converte o arquivo enviado pelo Multer para Base64 (compatível com diskStorage e memoryStorage)
+function arquivoParaBase64(file) {
+    if (!file) return null;
+    const mimeType = file.mimetype || 'image/png';
+
+    if (file.buffer) {
+        return `data:${mimeType};base64,${file.buffer.toString('base64')}`;
+    }
+
+    if (file.path && fs.existsSync(file.path)) {
+        const buffer = fs.readFileSync(file.path);
+        const base64 = `data:${mimeType};base64,${buffer.toString('base64')}`;
+        // Remove o arquivo temporário do disco do Render para não acumular lixo
+        try {
+            fs.unlinkSync(file.path);
+        } catch (unlinkErr) {
+            console.warn('Aviso ao remover arquivo temporário:', unlinkErr.message);
+        }
+        return base64;
+    }
+
+    return null;
+}
 
 exports.criar = async (req, res) => {
     try {
@@ -17,11 +42,11 @@ exports.criar = async (req, res) => {
         if (!escolaIdFinal) return res.status(400).json({ error: 'escolaId não identificado.' });
         if (!nome || preco === undefined) return res.status(400).json({ error: 'Nome e Preço são obrigatórios.' });
 
-        // Tratamento da Imagem (Multer)
+        // Tratamento da Imagem (Multer -> Base64 permanente no banco)
         // Usamos 'imageUrl' para bater com o que o seu frontend espera ler
         let fotoPath = null;
         if (req.file) {
-            fotoPath = req.file.filename; 
+            fotoPath = arquivoParaBase64(req.file);
         }
 
         const produto = await Produto.create({
@@ -99,10 +124,11 @@ exports.uploadImagem = async (req, res) => {
         const produto = await Produto.findByPk(req.params.id);
         if (!produto) return res.status(404).json({ error: 'Produto não encontrado.' });
 
-        produto.imageUrl = req.file.filename;
+        produto.imageUrl = arquivoParaBase64(req.file);
         await produto.save();
         res.json({ message: 'Imagem atualizada', imageUrl: produto.imageUrl });
     } catch (err) {
+        console.error('ERRO NO BACKEND (Upload Imagem Produto):', err);
         res.status(500).json({ error: 'Erro no upload' });
     }
 };
