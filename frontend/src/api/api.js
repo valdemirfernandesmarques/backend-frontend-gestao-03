@@ -5,7 +5,7 @@ const api = axios.create({
   // Usa variável de ambiente ou o próprio host para não quebrar em produção/rede local
   baseURL: import.meta.env.VITE_API_URL || 'https://backend-frontend-gestao-03.onrender.com/api',
  //baseURL: import.meta.env.VITE_API_URL || 'http://192.168.100.248:3000/api',
-  timeout: 10000,
+  timeout: 60000, // 60s para dar tempo do servidor gratuito do Render acordar após inatividade
 });
 
 // 🔐 Interceptor Dinâmico: Pega o token atualizado a cada requisição

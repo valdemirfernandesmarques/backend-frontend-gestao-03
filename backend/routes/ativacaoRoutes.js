@@ -4,12 +4,12 @@ const bcrypt = require("bcryptjs");
 const db = require("../models");
 
 /**
- * ======================================================
- * 🚀 ATIVAÇÃO DE NOVA ESCOLA (PÚBLICA)
- * ======================================================
- * - Cria Escola
- * - Cria Usuário ADMIN_ESCOLA
- * - NÃO usa authMiddleware
+- ======================================================
+- 🚀 ATIVAÇÃO DE NOVA ESCOLA (PÚBLICA)
+- ======================================================
+- - Cria Escola
+- - Cria Usuário ADMIN_ESCOLA
+- - NÃO usa authMiddleware
  */
 
 router.post("/", async (req, res) => {
@@ -27,6 +27,7 @@ router.post("/", async (req, res) => {
 
     // 🔒 Validações básicas
     if (!nome || !email || !nomeEscola) {
+      await transaction.rollback();
       return res.status(400).json({
         error: "Dados obrigatórios não informados"
       });
@@ -38,6 +39,7 @@ router.post("/", async (req, res) => {
     });
 
     if (usuarioExistente) {
+      await transaction.rollback();
       return res.status(409).json({
         error: "Já existe um usuário com este e-mail"
       });
