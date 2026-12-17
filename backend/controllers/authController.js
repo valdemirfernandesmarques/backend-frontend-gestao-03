@@ -60,12 +60,14 @@ exports.login = async (req, res) => {
 exports.forgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
+    console.log("🔑 [forgotPassword] Iniciando solicitação para:", email);
 
     if (!email) {
       return res.status(400).json({ error: "E-mail é obrigatório" });
     }
 
     const user = await User.findOne({ where: { email } });
+    console.log("🔑 [forgotPassword] Busca de usuário concluída. Encontrado?", !!user);
 
     // 🔒 Segurança: nunca revelar se existe
     if (!user) {
@@ -90,6 +92,7 @@ exports.forgotPassword = async (req, res) => {
       token,
       expiresAt,
     });
+    console.log("🔑 [forgotPassword] Token salvo no banco com sucesso.");
 
     const rawFrontendUrl = (process.env.FRONTEND_URL || "https://gestaoemdanca.com.br")
       .replace(/[\[\]\s]/g, "")
@@ -126,6 +129,7 @@ exports.forgotPassword = async (req, res) => {
     const senderName = (process.env.MAIL_FROM_NAME || "Gestão em Dança").replace(/[\[\]"']/g, "").trim();
 
     if (brevoApiKey) {
+      console.log("🔑 [forgotPassword] Enviando via Brevo API...");
       const response = await fetch("https://api.brevo.com/v3/smtp/email", {
         method: "POST",
         headers: {
@@ -133,6 +137,7 @@ exports.forgotPassword = async (req, res) => {
           "api-key": brevoApiKey,
           "content-type": "application/json",
         },
+        signal: AbortSignal.timeout(15000),
         body: JSON.stringify({
           sender: { name: senderName, email: senderEmail },
           to: [{ email: user.email }],
