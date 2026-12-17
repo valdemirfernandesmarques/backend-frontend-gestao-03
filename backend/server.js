@@ -197,6 +197,19 @@ if (db.sequelize) {
         }
       }
 
+      // Garante que a coluna imageUrl suporte imagens grandes (LONGTEXT) no TiDB Cloud
+      if (db.Produto) {
+        try {
+          const tableName = db.Produto.getTableName();
+          await db.sequelize.query(
+            `ALTER TABLE \`${tableName}\` MODIFY COLUMN \`imageUrl\` LONGTEXT NULL;`
+          );
+          console.log("✅ Coluna imageUrl de produtos verificada como LONGTEXT.");
+        } catch (alterErr) {
+          console.warn("⚠️ Aviso ao verificar coluna imageUrl:", alterErr.message);
+        }
+      }
+
       await criarSuperAdmin();
 
       app.listen(PORT, () =>
