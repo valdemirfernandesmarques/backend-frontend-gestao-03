@@ -27,6 +27,18 @@
           <router-link to="/forgot-password">Esqueci minha senha</router-link>
         </div>
 
+        <div class="tutorial-link">
+          <span>Como o sistema funciona? </span>
+          <a
+            href="https://valdemirfernandesmarques.github.io/tutorial-gestao-em-danca/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="link-text"
+          >
+            Veja o tutorial
+          </a>
+        </div>
+
         <p class="error" v-if="error">{{ error }}</p>
       </form>
     </div>
@@ -156,6 +168,7 @@ button {
 .link-text { color: #ff3c78; text-decoration: none; font-weight: bold; }
 .forgot-password { margin-top: 1rem; }
 .forgot-password a { color: #bbb; font-size: 0.85rem; text-decoration: none; }
+.tutorial-link { margin-top: 0.85rem; color: #ccc; font-size: 0.9rem; }
 .error { margin-top: 10px; color: #ff6b81; }
 
 /* --- RODAPÉ AJUSTADO --- */
