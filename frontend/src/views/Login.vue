@@ -20,7 +20,7 @@
 
         <div class="signup-link">
           <span>Não tem uma conta? </span>
-          <router-link to="/ativacao" class="link-text">Inscreva-se</router-link>
+          <router-link to="/ativacao" class="link-text">Inscrever-se</router-link>
         </div>
 
         <div class="forgot-password">
@@ -30,7 +30,7 @@
         <div class="tutorial-link">
           <span>Como o sistema funciona? </span>
           <a
-            href="https://valdemirfernandesmarques.github.io/tutorial-gestao-em-danca/"
+            href="/tutorial/"
             target="_blank"
             rel="noopener noreferrer"
             class="link-text"

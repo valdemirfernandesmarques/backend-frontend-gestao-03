@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Como Funciona | Gestão em Dança</title>
+  <style>
+    :root {
+      --bg-main: #181529;
+      --bg-header: #1b1b2f;
+      --bg-card: #2c2c3e;
+      --bg-card-soft: #232036;
+      --accent: #ff3c78;
+      --accent-hover: #e62e66;
+      --blue: #3498db;
+      --green: #2ecc71;
+      --text-white: #ffffff;
+      --text-muted: #c8c6d8;
+      --border: #3a3752;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-white);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ===== TOPO FIXO ===== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(27, 27, 47, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+    }
+
+    .navbar-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-decoration: none;
+      letter-spacing: 0.3px;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ===== BOTÕES ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--text-white);
+      border: 1px solid var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text-white);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-lg {
+      padding: 13px 26px;
+      font-size: 1rem;
+    }
+
+    /* ===== CONTAINER PRINCIPAL ===== */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+      width: 100%;
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      padding: 64px 0 48px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 60, 120, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(255, 60, 120, 0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4.2vw, 3rem);
+      line-height: 1.2;
+      margin-bottom: 16px;
+      color: var(--text-white);
+    }
+
+    .hero h1 span {
+      color: var(--accent);
+    }
+
+    .hero p {
+      max-width: 680px;
+      margin: 0 auto 28px;
+      color: var(--text-muted);
+      font-size: 1.08rem;
+    }
+
+    .hero-buttons {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* ===== SEÇÕES ===== */
+    .section {
+      padding: 44px 0;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 32px;
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--blue);
+      margin-bottom: 8px;
+    }
+
+    .section-header h2 {
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      margin-bottom: 10px;
+    }
+
+    .section-header p {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    /* ===== GRIDS E CARDS ===== */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 26px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(255, 60, 120, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .step-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--text-white);
+      font-weight: 800;
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+
+    .card-icon {
+      font-size: 1.9rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .card h3 {
+      font-size: 1.22rem;
+      margin-bottom: 10px;
+      color: var(--text-white);
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      margin-bottom: 12px;
+    }
+
+    .card ul {
+      list-style: none;
+      margin-top: 10px;
+    }
+
+    .card ul li {
+      position: relative;
+      padding-left: 22px;
+      margin-bottom: 8px;
+      color: #e4e2f0;
+      font-size: 0.94rem;
+    }
+
+    .card ul li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    /* ===== CAIXA DE DICA / AVISO ===== */
+    .tip-box {
+      margin-top: 14px;
+      background: var(--bg-card-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      color: #e4e2f0;
+    }
+
+    /* ===== FLUXO VISUAL (RESUMO RÁPIDO) ===== */
+    .flow-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 8px 0 30px;
+    }
+
+    .flow-item {
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-white);
+    }
+
+    .flow-arrow {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    /* ===== DESTAQUES FINAIS (DASHBOARD E VENDAS) ===== */
+    .feature-card {
+      background: linear-gradient(145deg, #2c2c3e 0%, #221f35 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 30px;
+    }
+
+    .feature-tag {
+      display: inline-block;
+      background: rgba(52, 152, 219, 0.16);
+      color: #6cc4ff;
+      border: 1px solid rgba(52, 152, 219, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .feature-tag.green {
+      background: rgba(46, 204, 113, 0.15);
+      color: #5ee694;
+      border-color: rgba(46, 204, 113, 0.35);
+    }
+
+    /* ===== CTA FINAL ===== */
+    .cta-box {
+      margin: 36px 0 60px;
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 60, 120, 0.4);
+      border-radius: 18px;
+      padding: 42px 28px;
+      text-align: center;
+    }
+
+    .cta-box h2 {
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      margin-bottom: 12px;
+    }
+
+    .cta-box p {
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 24px;
+      font-size: 1rem;
+    }
+
+    /* ===== RODAPÉ ===== */
+    .footer {
+      margin-top: auto;
+      background: var(--bg-header);
+      border-top: 1px solid var(--border);
+      padding: 20px 24px;
+    }
+
+    .footer-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .footer-side,
+    .footer-center,
+    .footer-right {
+      flex: 1;
+    }
+
+    .footer-center {
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--text-white);
+    }
+
+    .footer-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .contato-label {
+      color: var(--blue);
+      font-weight: 700;
+      font-size: 0.68rem;
+      letter-spacing: 0.8px;
+      margin-bottom: 2px;
+    }
+
+    .email-link {
+      color: var(--text-white);
+      text-decoration: none;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .email-link:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    /* ===== RESPONSIVIDADE ===== */
+    @media (max-width: 820px) {
+      .grid-2,
+      .grid-4 {
+        grid-template-columns: 1fr;
+      }
+
+      .navbar-container {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .footer-container {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .footer-side {
+        display: none;
+      }
+
+      .footer-right {
+        align-items: center;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .hero {
+        padding: 44px 0 32px;
+      }
+
+      .card,
+      .feature-card {
+        padding: 20px;
+      }
+
+      .btn {
+        width: 100%;
+      }
+
+      .nav-actions {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOPO FIXO -->
+  <header class="navbar">
+    <div class="navbar-container">
+      <a href="#inicio" class="brand">Gestão em Dança</a>
+      <div class="nav-actions">
+        <a href="https://gestaoemdanca.com.br/login" class="btn btn-outline">Entrar (Login)</a>
+        <a href="https://gestaoemdanca.com.br/ativacao" class="btn btn-primary">Inscreva-se</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="inicio">
+
+    <!-- HERO / APRESENTAÇÃO -->
+    <section class="hero">
+      <span class="badge">Guia Passo a Passo</span>
+      <h1>Veja como funciona o <span>Gestão em Dança</span></h1>
+      <p>
+        Organize sua escola de dança em poucos minutos: do cadastro inicial até o controle de
+        alunos, modalidades, professores, turmas, finanças e vendas de produtos.
+      </p>
+      <div class="hero-buttons">
+        <a href="https://gestaoemdanca.com.br/ativacao" class="btn btn-primary btn-lg">
+          Começar agora — Inscreva-se
+        </a>
+        <a href="https://gestaoemdanca.com.br/login" class="btn btn-outline btn-lg">
+          Já tenho conta (Login)
+        </a>
+      </div>
+    </section>
+
+    <!-- ETAPAS 1 E 2: INSCRIÇÃO E PRIMEIRO ACESSO -->
+    <section class="section">
+      <div class="section-header">
+        <span class="section-tag">Antes de entrar</span>
+        <h2>Como criar sua conta e acessar o sistema</h2>
+        <p>O processo de cadastro é rápido e já libera o acesso imediato da sua escola.</p>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <span class="step-number">1</span>
+          <h3>Inscrição da Escola</h3>
+          <p>
+            Na tela de login, clique em <strong>Inscreva-se</strong> e preencha o formulário inicial
+            com os dados básicos da sua escola:
+          </p>
+          <ul>
+            <li>Seu <strong>nome completo</strong></li>
+            <li>Seu melhor <strong>e-mail</strong> (será o seu login)</li>
+            <li>O <strong>nome da sua escola</strong> de dança</li>
+          </ul>
+          <div class="tip-box">
+            Após revisar e confirmar os dados, sua escola é criada automaticamente no sistema.
+          </div>
+        </article>
+
+        <article class="card">
+          <span class="step-number">2</span>
+          <h3>Primeiro Acesso (Login e Senha)</h3>
+          <p>
+            Logo após aceitar e concluir a inscrição, o sistema exibe uma tela de confirmação com:
+          </p>
+          <ul>
+            <li>Seu <strong>e-mail de login</strong></li>
+            <li>Sua <strong>senha de acesso</strong> inicial</li>
+          </ul>
+          <div class="tip-box">
+            <strong>Importante:</strong> use essa senha para entrar no sistema pela primeira vez.
+            Depois, você pode <strong>trocar a senha</strong> quando quiser ou usar a opção
+            <em>“Esqueci minha senha”</em> na tela de login.
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ETAPA 3: 4 PASSOS DENTRO DO SISTEMA -->
+    <section class="section">
+      <div class="section-header">
+        <span class="section-tag">Configuração inicial</span>
+        <h2>Primeiros passos depois que você entrar</h2>
+        <p>
+          Para deixar sua escola pronta para funcionar, basta seguir esta ordem simples de cadastro:
+        </p>
+      </div>
+
+      <div class="flow-bar" aria-label="Ordem de cadastro">
+        <span class="flow-item">1. Aluno</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-item">2. Modalidade</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-item">3. Professor</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-item">4. Turma / Agenda</span>
+      </div>
+
+      <div class="grid-4">
+        <article class="card">
+          <span class="card-icon">🧑‍🎓</span>
+          <h3>1. Alunos</h3>
+          <p>
+            Comece cadastrando os alunos da sua escola com os dados essenciais para manter tudo
+            organizado em um só lugar.
+          </p>
+          <ul>
+            <li>Cadastro rápido de informações do aluno</li>
+            <li>Base organizada para matrículas e turmas</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <span class="card-icon">💃</span>
+          <h3>2. Modalidades</h3>
+          <p>
+            Em seguida, cadastre os estilos de dança e cursos que a sua escola oferece.
+          </p>
+          <ul>
+            <li>Exemplos: Ballet, Jazz, Hip Hop, Dança de Salão</li>
+            <li>Facilita vincular professores e turmas</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <span class="card-icon">👨‍🏫</span>
+          <h3>3. Professores</h3>
+          <p>
+            Registre a equipe de professores e relacione cada profissional às modalidades que ele
+            ensina.
+          </p>
+          <ul>
+            <li>Cadastro dos professores da escola</li>
+            <li>Vínculo direto com as modalidades</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <span class="card-icon">📅</span>
+          <h3>4. Turma / Agenda</h3>
+          <p>
+            Por último, monte as turmas definindo os dias e horários para acompanhar a rotina da
+            escola.
+          </p>
+          <ul>
+            <li>Organização de horários e dias de aula</li>
+            <li>Visão clara das turmas ativas na agenda</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ETAPA 4: DASHBOARD E VENDAS -->
+    <section class="section">
+      <div class="section-header">
+        <span class="section-tag">Gestão no dia a dia</span>
+        <h2>Acompanhe ganhos e venda produtos</h2>
+        <p>Além da organização das aulas, você tem recursos completos para o financeiro da escola.</p>
+      </div>
+
+      <div class="grid-2">
+        <article class="feature-card">
+          <span class="feature-tag">Painel Principal</span>
+          <span class="card-icon">📊</span>
+          <h3>Dashboard Financeiro</h3>
+          <p>
+            Ao entrar no sistema, você conta com uma tela de dashboard clara e organizada para
+            acompanhar de perto os resultados e ganhos da sua escola.
+          </p>
+          <ul>
+            <li>Visão geral dos ganhos da escola</li>
+            <li>Acompanhamento rápido do movimento do mês</li>
+            <li>Informações centralizadas para tomar decisões</li>
+          </ul>
+        </article>
+
+        <article class="feature-card">
+          <span class="feature-tag green">Ponto de Venda</span>
+          <span class="card-icon">🛒</span>
+          <h3>Página de Vendas e Produtos</h3>
+          <p>
+            Sua escola vende água, refrigerantes, uniformes, camisetas ou acessórios? Na página de
+            vendas você gerencia tudo com praticidade.
+          </p>
+          <ul>
+            <li>Adicione vários produtos com <strong>nome, preço, quantidade e foto</strong></li>
+            <li>Registre vendas de forma simples direto no painel</li>
+            <li>Mantenha o estoque e os produtos sempre visíveis</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- CHAMADA FINAL -->
+    <section class="cta-box">
+      <h2>Pronto para organizar sua escola de dança?</h2>
+      <p>
+        Crie sua conta agora mesmo ou volte para a tela de login se você já possui seus dados de
+        acesso.
+      </p>
+      <div class="hero-buttons">
+        <a href="https://gestaoemdanca.com.br/ativacao" class="btn btn-primary btn-lg">
+          Inscreva-se agora
+        </a>
+        <a href="https://gestaoemdanca.com.br/login" class="btn btn-outline btn-lg">
+          Voltar para o Login
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- RODAPÉ -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-side"></div>
+      <div class="footer-center">
+        <p>© 2026 Gestão em Dança. Todos os direitos reservados.</p>
+      </div>
+      <div class="footer-right">
+        <span class="contato-label">CONTATO</span>
+        <a href="mailto:gestaoemdanca@gmail.com" class="email-link">
+          <span>✉</span>
+          gestaoemdanca@gmail.com
+        </a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
