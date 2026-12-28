@@ -20,7 +20,7 @@
 
         <div class="signup-link">
           <span>Não tem uma conta? </span>
-          <router-link to="/ativacao" class="link-text">Inscrever-se</router-link>
+          <router-link to="/ativacao" class="link-text">Inscreva-se</router-link>
         </div>
 
         <div class="forgot-password">
