@@ -46,7 +46,7 @@ exports.usoSistema = async (req, res) => {
 };
 
 // =======================================
-// 📥 Total de Downloads do App
+// 📥 Total de Downloads do App (Escolas Cadastradas)
 // =======================================
 exports.downloads = async (req, res) => {
   try {
@@ -54,10 +54,8 @@ exports.downloads = async (req, res) => {
       return res.status(403).json({ error: "Acesso negado" });
     }
 
-    // Cada matrícula ativa representa um download
-    const totalDownloads = await Matricula.count({
-      where: { status: "ATIVA" },
-    });
+    // Cada escola cadastrada no sistema representa 1 download
+    const totalDownloads = await Escola.count();
 
     res.json({
       totalDownloads,
